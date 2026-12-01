@@ -1,33 +1,64 @@
-package com.example.lessonwidget
+views.setTextViewText(R.id.subject, selected?.name ?: "Уроки закончились")
+                views.setTextViewText(
+                    R.id.room,
+                    selected?.let {
+                        if (it.room.isBlank()) "" else "Каб. ${it.room}"
+                    } ?: ""
+                )
+                views.setTextViewText(
+                    R.id.time,
+                    selected?.let { "${it.start} – ${it.end}" } ?: "—"
+                )
+                views.setTextViewText(R.id.day, title)
 
-import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.widget.RemoteViews
-import java.util.Calendar
+                val upcoming = today
+                    .filter { minutes(it.start) > now }
+                    .take(5)
+                    .joinToString("\n\n") {
+                        "${it.name}\n${it.start}–${it.end} • каб. ${it.room}"
+                    }
 
-private data class Lesson(val name:String,val start:String,val end:String,val room:String)
-class LessonWidget: AppWidgetProvider() {
- override fun onUpdate(context:Context, manager:AppWidgetManager, ids:IntArray) { ids.forEach { update(context,manager,it) } }
- override fun onReceive(context:Context,intent:Intent) { super.onReceive(context,intent); if(intent.action=="com.example.lessonwidget.UPDATE") refresh(context) }
- companion object {
-  fun refresh(context:Context) { val m=AppWidgetManager.getInstance(context); m.getAppWidgetIds(ComponentName(context,LessonWidget::class.java)).forEach{update(context,m,it)} }
-  private fun toMin(s:String):Int { val p=s.trim().split(":"); return p[0].toInt()*60+p[1].toInt() }
-  private fun dayIndex(c:Calendar):Int = if(c.get(Calendar.DAY_OF_WEEK)==Calendar.SUNDAY) 6 else c.get(Calendar.DAY_OF_WEEK)-2
-  private fun parse(raw:String):List<Lesson> = raw.lines().mapNotNull { line -> val p=line.trim().split("|"); if(p.size>=3 && p[0].isNotBlank()) try { Lesson(p[0].trim(),p[1].trim(),p[2].trim(),p.getOrElse(3){""}.trim()) } catch(e:Exception){null} else null }.sortedBy{toMin(it.start)}
-  private fun update(ctx:Context,m:AppWidgetManager,id:Int) {
-   val v=RemoteViews(ctx.packageName,R.layout.widget_layout); val prefs=ctx.getSharedPreferences("schedule",0); val c=Calendar.getInstance(); val day=dayIndex(c); val now=c.get(Calendar.HOUR_OF_DAY)*60+c.get(Calendar.MINUTE)
-   val today=parse(prefs.getString("day_$day",null) ?: if(day==0) "История|8:30|9:10|55\nАлгебра|9:20|10:00|3\nИЗО|10:20|11:00|30" else "")
-   val candidates=today.filter{toMin(it.start)>now}
-   var main=candidates.firstOrNull(); var rest=candidates.drop(1)
-   var label="Сегодня"
-   if(main==null){ val nextDay=(day+1)%7; val tomorrow=parse(prefs.getString("day_$nextDay",null) ?: ""); main=tomorrow.firstOrNull(); rest=tomorrow.drop(1); label="Завтра" }
-   if(main==null){v.setTextViewText(R.id.subject,"Расписание пусто");v.setTextViewText(R.id.room,"Открой приложение");v.setTextViewText(R.id.time,"—");v.setTextViewText(R.id.day,"Настрой уроки");v.setTextViewText(R.id.upcoming,"Добавь расписание на день")}
-   else { v.setTextViewText(R.id.subject,main.name); v.setTextViewText(R.id.room,if(main.room.isEmpty())"" else "каб. ${main.room}");v.setTextViewText(R.id.time,"${main.start} – ${main.end}");v.setTextViewText(R.id.day,label); val lines=rest.take(3).joinToString("\n\n"){ "${it.name}\n${it.start} • ${if(it.room.isEmpty()) "" else "каб. ${it.room}"}" }; v.setTextViewText(R.id.upcoming,if(lines.isBlank())"Больше уроков нет" else lines) }
-   val launch=ctx.packageManager.getLaunchIntentForPackage(ctx.packageName); if(launch!=null){ val pi=android.app.PendingIntent.getActivity(ctx,0,launch,android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE); v.setOnClickPendingIntent(R.id.card,pi) }
-   m.updateAppWidget(id,v)
-  }
- }
+                views.setTextViewText(
+                    R.id.upcoming,
+                    if (upcoming.isBlank()) "Больше уроков нет" else upcoming
+                )
+            }
+
+            val dark = prefs.getBoolean("dark", true)
+            val background = if (dark) {
+                Color.rgb(38, 40, 50)
+            } else {
+                Color.rgb(235, 239, 245)
+            }
+
+            val foreground = if (dark) Color.WHITE else Color.BLACK
+
+            views.setInt(
+                R.id.card,
+                "setBackgroundColor",
+                background
+            )
+            views.setTextColor(R.id.subject, foreground)
+            views.setTextColor(R.id.room, foreground)
+            views.setTextColor(R.id.time, foreground)
+            views.setTextColor(R.id.day, foreground)
+            views.setTextColor(R.id.upcoming, foreground)
+
+            val launch = context.packageManager
+                .getLaunchIntentForPackage(context.packageName)
+
+            if (launch != null) {
+                val pending = android.app.PendingIntent.getActivity(
+                    context,
+                    0,
+                    launch,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                            android.app.PendingIntent.FLAG_IMMUTABLE
+                )
+                views.setOnClickPendingIntent(R.id.card, pending)
+            }
+
+            manager.updateAppWidget(id, views)
+        }
+    }
 }
