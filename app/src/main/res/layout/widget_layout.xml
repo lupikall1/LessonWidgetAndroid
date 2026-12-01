@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/card" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="16dp" android:background="#8A4D19">
+ <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.25" android:orientation="vertical">
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="СЛЕДУЮЩИЙ УРОК" android:textColor="#F5D9A5" android:textSize="11sp" android:textStyle="bold"/>
+  <TextView android:id="@+id/subject" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="История" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:layout_marginTop="12dp"/>
+  <TextView android:id="@+id/room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="каб. 55" android:textColor="#F5D9A5" android:textSize="12sp"/>
+  <TextView android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8:30 – 9:10" android:textColor="#FFFFFF" android:textSize="25sp" android:textStyle="bold" android:layout_marginTop="8dp"/>
+  <TextView android:id="@+id/day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Сегодня" android:textColor="#F5D9A5" android:textSize="14sp"/>
+ </LinearLayout>
+ <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:background="#553D251A" android:padding="10dp">
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ДАЛЬШЕ" android:textColor="#F5D9A5" android:textSize="11sp" android:textStyle="bold"/>
+  <TextView android:id="@+id/upcoming" android:layout_width="match_parent" android:layout_height="match_parent" android:text="Алгебра\n9:20 • каб. 3\n\nИЗО\n10:20 • каб. 30" android:textColor="#FFFFFF" android:textSize="12sp" android:lineSpacingExtra="4dp"/>
+ </LinearLayout>
+</LinearLayout>
